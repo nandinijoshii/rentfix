@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Maintenance | Rent Fix{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+    <!-- Sidebar -->
+    {% include 'sidebar.html' %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="topbar">
+            <h2>Maintenance Requests</h2>
+            <div class="profile">
+                <i class="fa-solid fa-user-circle"></i>
+                {{ current_user.fullname }}
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="row g-3 align-items-center mb-4">
+            <div class="col-md-6 col-lg-8">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class="fa-solid fa-magnifying-glass text-muted"></i>
+                    </span>
+                    <input type="text" id="complaintSearch" class="form-control border-start-0 ps-0" placeholder="Search complaints by description, tenant, or priority...">
+                </div>
+            </div>
+            {% if current_user.role == 'Tenant' %}
+            <div class="col-md-6 col-lg-4 text-md-end">
+                <a href="/add-maintenance" class="btn btn-primary px-4 py-2.5 rounded-3 w-100 w-md-auto">
+                    <i class="fa-solid fa-plus me-2"></i>File New Complaint
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Complaints Table -->
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden bg-white">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="complaintTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-4">ID</th>
+                            <th>Tenant & Property</th>
+                            <th>Complaint Details</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            {% if current_user.role in ['Owner', 'Admin'] %}
+                            <th class="pe-4 text-center">Actions</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in complaints %}
+                        <tr class="complaint-row">
+                            <td class="ps-4 fw-semibold">#{{ item.id }}</td>
+                            <td>
+                                <div class="fw-bold text-dark">{{ tenants_map.get(item.tenant_id, 'Unknown Tenant') }}</div>
+                                <div class="text-muted small">
+                                    <i class="fa-solid fa-building me-1"></i> {{ props_map.get(tenant_props.get(item.tenant_id), 'No Assigned Property') }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="text-wrap" style="max-width: 300px;">{{ item.complaint }}</div>
+                                <div class="text-muted small mt-1">
+                                    <i class="fa-solid fa-calendar me-1"></i> {{ item.created_at.strftime('%B %d, %Y') if item.created_at else 'N/A' }}
+                                </div>
+                            </td>
+                            <td>
+                                {% if item.priority == 'High' %}
+                                <span class="badge bg-danger px-2.5 py-1.5"><i class="fa-solid fa-triangle-exclamation me-1"></i> High</span>
+                                {% elif item.priority == 'Medium' %}
+                                <span class="badge bg-warning text-dark px-2.5 py-1.5"><i class="fa-solid fa-circle-exclamation me-1"></i> Medium</span>
+                                {% else %}
+                                <span class="badge bg-info px-2.5 py-1.5"><i class="fa-solid fa-info me-1"></i> Low</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.status == 'Resolved' %}
+                                <span class="badge bg-success px-3 py-2"><i class="fa-solid fa-check-double me-1"></i> Resolved</span>
+                                {% elif item.status == 'In Progress' %}
+                                <span class="badge bg-primary px-3 py-2"><i class="fa-solid fa-spinner fa-spin me-1"></i> In Progress</span>
+                                {% else %}
+                                <span class="badge bg-secondary px-3 py-2"><i class="fa-solid fa-clock me-1"></i> Pending</span>
+                                {% endif %}
+                            </td>
+                            {% if current_user.role in ['Owner', 'Admin'] %}
+                            <td class="pe-4 text-center">
+                                <form method="POST" action="/update-maintenance-status/{{ item.id }}" class="d-flex align-items-center justify-content-center gap-2">
+                                    <select name="status" class="form-select form-select-sm" style="width: 130px; border-radius: 8px;">
+                                        <option value="Pending" {% if item.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                        <option value="In Progress" {% if item.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                        <option value="Resolved" {% if item.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-success btn-sm rounded-2">Update</button>
+                                </form>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <div class="fs-5 mb-2">No maintenance complaints filed.</div>
+                                {% if current_user.role == 'Tenant' %}
+                                <a href="/add-maintenance" class="btn btn-primary btn-sm px-3 rounded-2">File a Complaint</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+document.getElementById("complaintSearch").addEventListener("keyup", function() {
+    let query = this.value.toLowerCase();
+    let rows = document.querySelectorAll(".complaint-row");
+    
+    rows.forEach(function(row) {
+        let text = row.innerText.toLowerCase();
+        if (text.includes(query)) {
+            row.style.setProperty("display", "");
+        } else {
+            row.style.setProperty("display", "none", "important");
+        }
+    });
+});
+</script>
+
+<style>
+.table th {
+    padding: 18px 12px;
+    font-weight: 600;
+}
+.table td {
+    padding: 18px 12px;
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications | Rent Fix{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+    <!-- Sidebar -->
+    {% include 'sidebar.html' %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="topbar">
+            <h2>Notifications</h2>
+            <div class="profile">
+                <i class="fa-solid fa-user-circle"></i>
+                {{ current_user.fullname }}
+            </div>
+        </div>
+
+        <div class="card shadow border-0 rounded-4 p-4 bg-white">
+            <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-bell me-2 text-primary"></i> Recent Alerts</h4>
+            
+            <div class="notification-list">
+                {% for n in notifications %}
+                <div class="alert border-0 shadow-sm rounded-3 p-3 mb-3 d-flex align-items-center gap-3 bg-light text-dark">
+                    <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 45px; height: 45px;">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold text-dark">{{ n.message }}</div>
+                        <div class="text-muted small mt-1">
+                            <i class="fa-solid fa-clock me-1"></i> {{ n.created_at.strftime('%B %d, %Y - %I:%M %p') if n.created_at else 'N/A' }}
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="fa-solid fa-bell-slash fa-3x mb-3 text-secondary"></i>
+                    <p class="fs-5 mb-0">No notifications to display.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+.alert {
+    border-left: 5px solid #2563EB !important;
+}
+</style>
+
+{% endblock %}

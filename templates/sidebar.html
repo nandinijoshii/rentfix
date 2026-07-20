@@ -1,0 +1,121 @@
+<aside class="sidebar">
+    <div class="logo">
+        <i class="fa-solid fa-building"></i>
+        <h3>Rent Fix</h3>
+    </div>
+
+    <!-- User Mini Profile -->
+    <div class="user-profile-badge d-flex align-items-center mb-4 p-2 bg-dark rounded">
+        <div class="avatar-circle me-2 d-flex align-items-center justify-content-center fw-bold">
+            {{ current_user.fullname[0] | upper if current_user.fullname else 'U' }}
+        </div>
+        <div class="overflow-hidden">
+            <div class="fullname text-truncate fw-semibold">{{ current_user.fullname }}</div>
+            <div class="role text-muted small text-truncate">{{ current_user.role }}</div>
+        </div>
+    </div>
+
+    <ul>
+        <li class="{% if request.path == '/dashboard' %}active{% endif %}">
+            <a href="/dashboard">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+
+        <li class="{% if request.path.startswith('/properties') or request.path.startswith('/add-property') or request.path.startswith('/edit-property') %}active{% endif %}">
+            <a href="/properties">
+                <i class="fa-solid fa-city"></i>
+                <span>Properties</span>
+            </a>
+        </li>
+
+        {% if current_user.role in ['Owner', 'Admin'] %}
+        <li class="{% if request.path.startswith('/tenants') or request.path.startswith('/add-tenant') or request.path.startswith('/edit-tenant') %}active{% endif %}">
+            <a href="/tenants">
+                <i class="fa-solid fa-users"></i>
+                <span>Tenants</span>
+            </a>
+        </li>
+        {% endif %}
+
+        <li class="{% if request.path.startswith('/payments') or request.path.startswith('/add-payment') %}active{% endif %}">
+            <a href="/payments">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Payments</span>
+            </a>
+        </li>
+
+        <li class="{% if request.path.startswith('/maintenance') or request.path.startswith('/add-maintenance') %}active{% endif %}">
+            <a href="/maintenance">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span>Maintenance</span>
+            </a>
+        </li>
+
+        {% if current_user.role in ['Owner', 'Admin'] %}
+        <li class="{% if request.path == '/reports' %}active{% endif %}">
+            <a href="/reports">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Reports</span>
+            </a>
+        </li>
+        {% endif %}
+
+        <li class="{% if request.path == '/notifications' %}active{% endif %}">
+            <a href="/notifications" class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <i class="fa-solid fa-bell"></i>
+                    <span>Notifications</span>
+                </div>
+                {% if global_notif_count > 0 %}
+                <span class="badge bg-danger rounded-pill">{{ global_notif_count }}</span>
+                {% endif %}
+            </a>
+        </li>
+
+        <li class="{% if request.path == '/profile' or request.path == '/edit-profile' %}active{% endif %}">
+            <a href="/profile">
+                <i class="fa-solid fa-user"></i>
+                <span>Profile</span>
+            </a>
+        </li>
+
+        {% if current_user.role == 'Admin' %}
+        <li class="{% if request.path == '/admin' %}active{% endif %}">
+            <a href="/admin">
+                <i class="fa-solid fa-user-shield"></i>
+                <span>Admin Panel</span>
+            </a>
+        </li>
+        {% endif %}
+
+        <li class="mt-4">
+            <a href="/logout" class="text-danger">
+                <i class="fa-solid fa-right-from-bracket text-danger"></i>
+                <span>Logout</span>
+            </a>
+        </li>
+    </ul>
+</aside>
+
+<style>
+.user-profile-badge {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.avatar-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #2563EB;
+    color: white;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+.sidebar ul {
+    display: flex;
+    flex-direction: column;
+    height: calc(100% - 150px);
+}
+</style>

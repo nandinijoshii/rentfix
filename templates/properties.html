@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Properties | Rent Fix{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+    <!-- Sidebar -->
+    {% include 'sidebar.html' %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="topbar">
+            <h2>Properties</h2>
+            <div class="profile">
+                <i class="fa-solid fa-user-circle"></i>
+                {{ current_user.fullname }}
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="row g-3 align-items-center mb-4">
+            <div class="col-md-6 col-lg-8">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class="fa-solid fa-magnifying-glass text-muted"></i>
+                    </span>
+                    <input type="text" id="propertySearch" class="form-control border-start-0 ps-0" placeholder="Search by title, city, or address...">
+                </div>
+            </div>
+            {% if current_user.role in ['Owner', 'Admin'] %}
+            <div class="col-md-6 col-lg-4 text-md-end">
+                <a href="/add-property" class="btn btn-primary px-4 py-2.5 rounded-3 w-100 w-md-auto">
+                    <i class="fa-solid fa-plus me-2"></i>Add Property
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Property Grid -->
+        <div class="row g-4" id="propertyGrid">
+            {% for property in properties %}
+            <div class="col-md-6 col-lg-4 property-card-item">
+                <div class="card property-card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                    <div class="position-relative">
+                        <img src="{% if property.image %}{{ url_for('static', filename='uploads/' + property.image) }}{% else %}https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=500{% endif %}" 
+                             onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=500';" 
+                             class="card-img-top" 
+                             alt="{{ property.title }}" 
+                             style="height: 200px; object-fit: cover;">
+                        <span class="position-absolute top-0 end-0 m-3 badge {% if property.status == 'Available' %}bg-success{% else %}bg-danger{% endif %} px-3 py-2 fs-6 shadow-sm">
+                            {{ property.status }}
+                        </span>
+                    </div>
+                    <div class="card-body p-4">
+                        <h5 class="card-title fw-bold text-dark text-truncate mb-1">{{ property.title }}</h5>
+                        <p class="text-muted small mb-3"><i class="fa-solid fa-location-dot me-1"></i> {{ property.address }}, {{ property.city }}</p>
+                        
+                        <div class="d-flex justify-content-between border-top border-bottom py-2 my-3 text-muted small">
+                            <span><i class="fa-solid fa-bed me-1 text-primary"></i> {{ property.bedrooms }} Beds</span>
+                            <span><i class="fa-solid fa-bath me-1 text-primary"></i> {{ property.bathrooms }} Baths</span>
+                            <span><i class="fa-solid fa-maximize me-1 text-primary"></i> Sq Ft: Variable</span>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between mt-3">
+                            <div>
+                                <span class="text-muted small">Monthly Rent</span>
+                                <h4 class="fw-bold text-primary mb-0">₹ {{ "{:,}".format(property.rent) }}</h4>
+                            </div>
+                            {% if current_user.role in ['Owner', 'Admin'] %}
+                            <div class="d-flex gap-2">
+                                <a href="/edit-property/{{ property.id }}" class="btn btn-outline-warning btn-sm px-3 rounded-2">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                                <a href="/delete-property/{{ property.id }}" class="btn btn-outline-danger btn-sm px-3 rounded-2" onclick="return confirm('Are you sure you want to delete this property?')">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12 text-center py-5">
+                <div class="text-muted fs-4 mb-3">No properties found.</div>
+                {% if current_user.role in ['Owner', 'Admin'] %}
+                <a href="/add-property" class="btn btn-primary px-4 py-2 rounded-3">Add Your First Property</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+
+<script>
+document.getElementById("propertySearch").addEventListener("keyup", function() {
+    let query = this.value.toLowerCase();
+    let cards = document.querySelectorAll(".property-card-item");
+    
+    cards.forEach(function(card) {
+        let title = card.querySelector(".card-title").innerText.toLowerCase();
+        let location = card.querySelector(".text-muted").innerText.toLowerCase();
+        
+        if (title.includes(query) || location.includes(query)) {
+            card.style.setProperty("display", "", "important");
+        } else {
+            card.style.setProperty("display", "none", "important");
+        }
+    });
+});
+</script>
+
+<style>
+.property-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.property-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+}
+.form-control:focus {
+    box-shadow: none;
+    border-color: #dee2e6;
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Add Complaint | Rent Fix{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+    <!-- Sidebar -->
+    {% include 'sidebar.html' %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="topbar">
+            <h2>Add Maintenance Request</h2>
+            <div class="profile">
+                <i class="fa-solid fa-user-circle"></i>
+                {{ current_user.fullname }}
+            </div>
+        </div>
+
+        <div class="card shadow border-0 rounded-4 p-4 bg-white">
+            <form method="POST" action="/add-maintenance">
+                {% if current_user.role == 'Tenant' %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Reporting Tenant</label>
+                    <input type="text" class="form-control" value="{{ current_user.fullname }} (You)" disabled>
+                </div>
+                {% else %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Select Tenant</label>
+                    <select name="tenant_id" class="form-select" required>
+                        <option value="">-- Choose Tenant --</option>
+                        {% for tenant in tenants %}
+                        <option value="{{ tenant.id }}">{{ tenant.fullname }} (ID: {{ tenant.id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Complaint Description</label>
+                    <textarea name="complaint" class="form-control" rows="5" placeholder="Describe the issue in detail (e.g. Broken lights, plumbing issues, electrical failure...)" required></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Priority Level</label>
+                    <select name="priority" class="form-select">
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end">
+                    <a href="/maintenance" class="btn btn-outline-secondary px-4 py-2 rounded-3">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4 py-2 rounded-3">
+                        <i class="fa-solid fa-paper-plane me-2"></i>Submit Complaint
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+{% endblock %}

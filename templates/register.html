@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Register | Rent Fix{% endblock %}
+
+{% block content %}
+
+<section class="login-page">
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100 py-5">
+            <div class="col-lg-6 col-md-8">
+                <div class="login-card p-4 p-md-5 border-0 shadow rounded-4 bg-white">
+                    <div class="text-center mb-4">
+                        <div class="logo-box mb-3 d-flex align-items-center justify-content-center text-white bg-dark rounded-4 mx-auto" style="width: 70px; height: 70px; font-size: 32px;">
+                            <i class="fa-solid fa-building"></i>
+                        </div>
+                        <h2 class="fw-bold mb-1">Create Account</h2>
+                        <p class="text-muted">Start managing your properties smart</p>
+                    </div>
+
+                    <form method="POST" action="/register">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Full Name</label>
+                            <input type="text" name="fullname" class="form-control" placeholder="Enter Full Name" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input type="email" name="email" class="form-control" placeholder="name@example.com" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Select Role</label>
+                            <select name="role" class="form-select" required style="height: 55px; border-radius: 12px;">
+                                <option value="">Choose Role</option>
+                                <option value="Owner">Property Owner</option>
+                                <option value="Tenant">Tenant</option>
+                                <option value="Admin">Administrator</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Password</label>
+                            <input type="password" name="password" class="form-control" placeholder="Enter Password" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Confirm Password</label>
+                            <input type="password" name="confirm_password" class="form-control" placeholder="Confirm Password" required>
+                        </div>
+
+                        <button class="btn btn-primary w-100 py-3 rounded-3" type="submit">Create Account</button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted mb-0">Already have an account? <a href="/login" class="fw-bold text-decoration-none">Login</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

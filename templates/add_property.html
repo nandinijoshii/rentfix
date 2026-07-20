@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Add Property | Rent Fix{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+    <!-- Sidebar -->
+    {% include 'sidebar.html' %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="topbar">
+            <h2>Add Property</h2>
+            <div class="profile">
+                <i class="fa-solid fa-user-circle"></i>
+                {{ current_user.fullname }}
+            </div>
+        </div>
+
+        <div class="card shadow border-0 rounded-4 p-4 bg-white">
+            <form method="POST" action="/add-property" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Property Title</label>
+                    <input type="text" name="title" class="form-control" placeholder="e.g. Luxurious 2BHK Apartment" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Address</label>
+                    <input type="text" name="address" class="form-control" placeholder="e.g. 102, Green Glen Layout" required>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">City</label>
+                        <input type="text" name="city" class="form-control" placeholder="e.g. Bangalore" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Monthly Rent (₹)</label>
+                        <input type="number" name="rent" class="form-control" placeholder="e.g. 25000" min="0" required>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Bedrooms</label>
+                        <input type="number" name="bedrooms" class="form-control" placeholder="e.g. 2" min="1" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Bathrooms</label>
+                        <input type="number" name="bathrooms" class="form-control" placeholder="e.g. 2" min="1" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Property Image</label>
+                    <input type="file" name="image" class="form-control" accept="image/*">
+                    <div class="form-text">Choose a premium cover photo for this property listing.</div>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end">
+                    <a href="/properties" class="btn btn-outline-secondary px-4 py-2 rounded-3">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4 py-2 rounded-3">
+                        <i class="fa-solid fa-floppy-disk me-2"></i>Save Property
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+{% endblock %}

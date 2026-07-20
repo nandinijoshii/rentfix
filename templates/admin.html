@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel | Rent Fix{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+    <!-- Sidebar -->
+    {% include 'sidebar.html' %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="topbar">
+            <h2>User Management</h2>
+            <div class="profile">
+                <i class="fa-solid fa-user-circle"></i>
+                {{ current_user.fullname }}
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="row g-3 align-items-center mb-4">
+            <div class="col">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class="fa-solid fa-magnifying-glass text-muted"></i>
+                    </span>
+                    <input type="text" id="userSearch" class="form-control border-start-0 ps-0" placeholder="Search users by name, email, or role...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden bg-white">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="userTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-4">ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Registration Date</th>
+                            <th class="pe-4 text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr class="user-row">
+                            <td class="ps-4 fw-semibold">#{{ u.id }}</td>
+                            <td>
+                                <div class="fw-bold text-dark">{{ u.fullname }}</div>
+                            </td>
+                            <td>{{ u.email }}</td>
+                            <td>
+                                <span class="badge {% if u.role == 'Admin' %}bg-danger{% elif u.role == 'Owner' %}bg-primary{% else %}bg-success{% endif %} px-2.5 py-1.5">
+                                    {{ u.role }}
+                                </span>
+                            </td>
+                            <td class="text-muted small">
+                                {{ u.created_at.strftime('%B %d, %Y') if u.created_at else 'N/A' }}
+                            </td>
+                            <td class="pe-4 text-center">
+                                <div class="d-flex align-items-center justify-content-center gap-2">
+                                    <!-- Change Role Form -->
+                                    <form method="POST" action="/change-user-role/{{ u.id }}" class="d-flex gap-1">
+                                        <select name="role" class="form-select form-select-sm" style="width: 100px; border-radius: 8px;">
+                                            <option value="Admin" {% if u.role == 'Admin' %}selected{% endif %}>Admin</option>
+                                            <option value="Owner" {% if u.role == 'Owner' %}selected{% endif %}>Owner</option>
+                                            <option value="Tenant" {% if u.role == 'Tenant' %}selected{% endif %}>Tenant</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-outline-primary btn-sm rounded-2">Save</button>
+                                    </form>
+                                    
+                                    <!-- Delete Button -->
+                                    {% if u.id != current_user.id %}
+                                    <a href="/delete-user/{{ u.id }}" class="btn btn-danger btn-sm rounded-2 px-3" onclick="return confirm('Are you sure you want to delete this user and their associated records?')">
+                                        <i class="fa-solid fa-trash me-1"></i>Delete
+                                    </a>
+                                    {% else %}
+                                    <button class="btn btn-secondary btn-sm rounded-2 px-3" disabled>Self</button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+document.getElementById("userSearch").addEventListener("keyup", function() {
+    let query = this.value.toLowerCase();
+    let rows = document.querySelectorAll(".user-row");
+    
+    rows.forEach(function(row) {
+        let text = row.innerText.toLowerCase();
+        if (text.includes(query)) {
+            row.style.setProperty("display", "");
+        } else {
+            row.style.setProperty("display", "none", "important");
+        }
+    });
+});
+</script>
+
+<style>
+.table th {
+    padding: 18px 12px;
+    font-weight: 600;
+}
+.table td {
+    padding: 18px 12px;
+}
+</style>
+
+{% endblock %}

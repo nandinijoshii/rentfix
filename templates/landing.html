@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Rent Fix | Smart Rental Property Management{% endblock %}
+
+{% block content %}
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">
+            <i class="fa-solid fa-building text-primary"></i>
+            <span class="text-white">Rent</span><span class="text-primary">Fix</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item">
+                    <a class="nav-link active" href="/">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#features">Features</a>
+                </li>
+                <li class="nav-item ms-lg-3">
+                    <a class="btn btn-outline-light px-4 py-2" href="/login">Sign In</a>
+                </li>
+                <li class="nav-item ms-lg-2">
+                    <a class="btn btn-primary px-4 py-2" href="/register">Get Started</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero py-5 min-vh-100 d-flex align-items-center">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-3">
+                    Smart Rental <br>
+                    <span class="text-primary">Property Management</span>
+                </h1>
+                <p class="lead text-muted mb-4">
+                    RentFix simplifies rental management for owners, tenants, and administrators. Track payments, handle maintenance requests, and analyze reports effortlessly.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="/register" class="btn btn-primary btn-lg px-4 py-3">Get Started Now</a>
+                    <a href="/login" class="btn btn-outline-dark btn-lg px-4 py-3">Sign In</a>
+                </div>
+            </div>
+            <div class="col-lg-6 mt-5 mt-lg-0 text-center">
+                <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=900" alt="Rental Properties" class="img-fluid rounded-4 shadow-lg">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="py-5 bg-white">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Key Features</h2>
+            <p class="text-muted w-75 mx-auto">Everything you need to manage your rental ecosystem efficiently from one beautiful dashboard.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card feature-card h-100 p-4 border-0 shadow-sm bg-light">
+                    <div class="card-body text-center d-flex flex-column align-items-center">
+                        <div class="icon-box mb-3 d-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary">
+                            <i class="fa-solid fa-city fa-2x"></i>
+                        </div>
+                        <h4 class="card-title fw-bold mb-3">Property CRUD</h4>
+                        <p class="card-text text-muted">Add, view, update, and delete properties. Track status and upload premium images for listings.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 p-4 border-0 shadow-sm bg-light">
+                    <div class="card-body text-center d-flex flex-column align-items-center">
+                        <div class="icon-box mb-3 d-flex align-items-center justify-content-center rounded-circle bg-success-subtle text-success">
+                            <i class="fa-solid fa-users fa-2x"></i>
+                        </div>
+                        <h4 class="card-title fw-bold mb-3">Tenant Accounts</h4>
+                        <p class="card-text text-muted">Register tenants, assign them properties, and track their contact details easily.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 p-4 border-0 shadow-sm bg-light">
+                    <div class="card-body text-center d-flex flex-column align-items-center">
+                        <div class="icon-box mb-3 d-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger">
+                            <i class="fa-solid fa-wallet fa-2x"></i>
+                        </div>
+                        <h4 class="card-title fw-bold mb-3">Rent tracking</h4>
+                        <p class="card-text text-muted">Monitor payments, record payment methods, and maintain digital logs of all rent collections.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="py-4 text-center border-top">
+    <div class="container">
+        <p class="mb-0 text-muted">&copy; 2026 RentFix Property Management. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<style>
+.icon-box {
+    width: 70px;
+    height: 70px;
+}
+.navbar {
+    background-color: var(--primary) !important;
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Rent Fix{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+    <!-- Sidebar -->
+    {% include 'sidebar.html' %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Topbar -->
+        <div class="topbar">
+            <h2>Dashboard</h2>
+            <div class="profile">
+                <i class="fa-solid fa-user-circle"></i>
+                {{ current_user.fullname }}
+            </div>
+        </div>
+
+        <!-- Welcome Banner -->
+        <div class="welcome-box mb-4">
+            <h3 class="fw-bold">Welcome back, {{ current_user.fullname }}! 👋</h3>
+            <p class="mb-0 text-muted-custom">
+                {% if current_user.role == 'Tenant' %}
+                View your rented property details, make payments, and manage your maintenance requests all in one place.
+                {% else %}
+                Monitor properties, track rent collection, verify tenants, and manage maintenance requests from your control hub.
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- KPI Cards Grid -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-6 col-lg-3">
+                <div class="card-box h-100 d-flex flex-column justify-content-between p-4 bg-white shadow-sm border-0 rounded-4">
+                    <div>
+                        <div class="icon-circle bg-primary-subtle text-primary mb-3">
+                            <i class="fa-solid fa-house"></i>
+                        </div>
+                        <h3 class="fw-bold mb-1">{{ properties }}</h3>
+                        <p class="text-muted small mb-0">{% if current_user.role == 'Tenant' %}Rented Property{% else %}Total Properties{% endif %}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card-box h-100 d-flex flex-column justify-content-between p-4 bg-white shadow-sm border-0 rounded-4">
+                    <div>
+                        <div class="icon-circle bg-success-subtle text-success mb-3">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <h3 class="fw-bold mb-1">{{ tenants }}</h3>
+                        <p class="text-muted small mb-0">{% if current_user.role == 'Tenant' %}Tenant Profile{% else %}Registered Tenants{% endif %}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card-box h-100 d-flex flex-column justify-content-between p-4 bg-white shadow-sm border-0 rounded-4">
+                    <div>
+                        <div class="icon-circle bg-warning-subtle text-warning mb-3">
+                            <i class="fa-solid fa-money-bill"></i>
+                        </div>
+                        <h3 class="fw-bold mb-1">{{ payments }}</h3>
+                        <p class="text-muted small mb-0">Total Payments</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card-box h-100 d-flex flex-column justify-content-between p-4 bg-white shadow-sm border-0 rounded-4">
+                    <div>
+                        <div class="icon-circle bg-danger-subtle text-danger mb-3">
+                            <i class="fa-solid fa-wrench"></i>
+                        </div>
+                        <h3 class="fw-bold mb-1">{{ maintenance }}</h3>
+                        <p class="text-muted small mb-0">Complaints Filed</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Sections -->
+        <div class="row g-4">
+            <!-- Recent Payments -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-wallet text-primary me-2"></i> Recent Payments</h5>
+                        <a href="/payments" class="btn btn-link text-decoration-none btn-sm">View All</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="text-muted small">
+                                    <th>Tenant</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in recent_payments %}
+                                <tr>
+                                    <td class="fw-semibold">{{ tenants_map.get(payment.tenant_id, 'Unknown') }}</td>
+                                    <td class="fw-bold text-primary">₹ {{ "{:,}".format(payment.amount) }}</td>
+                                    <td>
+                                        <span class="badge {% if payment.status == 'Paid' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                            {{ payment.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-4">No recent payments logged.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Maintenance -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-screwdriver-wrench text-primary me-2"></i> Recent Complaints</h5>
+                        <a href="/maintenance" class="btn btn-link text-decoration-none btn-sm">View All</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="text-muted small">
+                                    <th>Property</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in recent_maintenance %}
+                                <tr>
+                                    <td class="text-truncate" style="max-width: 150px;">
+                                        {{ props_map.get(tenants_map.get(item.tenant_id), 'Rented Unit') if props_map else 'Rented Unit' }}
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if item.priority == 'High' %}bg-danger{% elif item.priority == 'Medium' %}bg-warning text-dark{% else %}bg-info{% endif %}">
+                                            {{ item.priority }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if item.status == 'Resolved' %}bg-success{% elif item.status == 'In Progress' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                            {{ item.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-4">No recent complaints filed.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+.icon-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+.welcome-box {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    color: white !important;
+    padding: 30px;
+    border-radius: 16px;
+}
+.text-muted-custom {
+    color: #94A3B8 !important;
+}
+.btn-link {
+    color: #2563EB;
+}
+.btn-link:hover {
+    color: #1D4ED8;
+}
+</style>
+
+{% endblock %}

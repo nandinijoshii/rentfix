@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}System Reports | Rent Fix{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+    <!-- Sidebar -->
+    {% include 'sidebar.html' %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="topbar">
+            <h2>System Reports & Analytics</h2>
+            <div class="profile">
+                <i class="fa-solid fa-user-circle"></i>
+                {{ current_user.fullname }}
+            </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="text-start">
+                            <span class="text-muted small fw-semibold d-block mb-1">Properties</span>
+                            <h3 class="fw-bold mb-0 text-dark">{{ properties }}</h3>
+                        </div>
+                        <div class="bg-primary-subtle text-primary rounded-3 p-3">
+                            <i class="fa-solid fa-city fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="text-start">
+                            <span class="text-muted small fw-semibold d-block mb-1">Tenants</span>
+                            <h3 class="fw-bold mb-0 text-dark">{{ tenants }}</h3>
+                        </div>
+                        <div class="bg-success-subtle text-success rounded-3 p-3">
+                            <i class="fa-solid fa-users fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="text-start">
+                            <span class="text-muted small fw-semibold d-block mb-1">Total Revenue</span>
+                            <h3 class="fw-bold mb-0 text-dark">₹ {{ "{:,}".format(revenue) }}</h3>
+                        </div>
+                        <div class="bg-warning-subtle text-warning rounded-3 p-3">
+                            <i class="fa-solid fa-indian-rupee-sign fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="text-start">
+                            <span class="text-muted small fw-semibold d-block mb-1">Active Complaints</span>
+                            <h3 class="fw-bold mb-0 text-dark">{{ pending_m }}</h3>
+                        </div>
+                        <div class="bg-danger-subtle text-danger rounded-3 p-3">
+                            <i class="fa-solid fa-screwdriver-wrench fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <h5 class="fw-bold text-dark mb-4"><i class="fa-solid fa-chart-pie me-2 text-primary"></i> Property Occupancy</h5>
+                    <div style="height: 300px; position: relative;" class="d-flex align-items-center justify-content-center">
+                        <canvas id="occupancyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <h5 class="fw-bold text-dark mb-4"><i class="fa-solid fa-chart-bar me-2 text-primary"></i> Maintenance Overview</h5>
+                    <div style="height: 300px; position: relative;" class="d-flex align-items-center justify-content-center">
+                        <canvas id="maintenanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Chart JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Property Occupancy Chart (Pie)
+    const occCtx = document.getElementById('occupancyChart').getContext('2d');
+    new Chart(occCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Available', 'Rented'],
+            datasets: [{
+                data: [{{ avail_count }}, {{ rented_count }}],
+                backgroundColor: ['#22C55E', '#2563EB'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Maintenance Chart (Bar)
+    const maintCtx = document.getElementById('maintenanceChart').getContext('2d');
+    new Chart(maintCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Pending', 'Resolved'],
+            datasets: [{
+                label: 'Complaints count',
+                data: [{{ pending_m }}, {{ resolved_m }}],
+                backgroundColor: ['#EF4444', '#10B981'],
+                borderRadius: 8,
+                maxBarThickness: 50
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}
